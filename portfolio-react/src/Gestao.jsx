@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import API from './api.js';
+import NovoProjeto from './NovoProjeto.jsx';
 
-// Gestao: a area de quem cuida do Portfolio. Mora no endere... (cortado)
 function Gestao() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
-  const [token, setToken] = useState(localStorage.getItem('token') ?? '');
+  const [token, setToken] = useState('');
   const [erro, setErro] = useState('');
 
-  // entrar: manda email e senha para a API. Se conferem, el... (cortado)
   async function entrar(e) {
     e.preventDefault();
     setErro('');
@@ -16,23 +15,19 @@ function Gestao() {
       const resposta = await fetch(API + '/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email, senha: senha })  // fim da linha cortado
+        body: JSON.stringify({ email: email, senha: senha }),
       });
       const dados = await resposta.json();
       if (!resposta.ok) {
         throw new Error(dados.erro);
       }
-      localStorage.setItem('token', dados.token);
       setToken(dados.token);
     } catch (falha) {
       setErro('Não deu para entrar: ' + falha.message);
     }
   }
 
-    function sair() {
-        localStorage.removeItem('token');
-        setToken('');
-    }
+  // Sem token, a tela e o formulario de login.
   if (!token) {
     return (
       <section className="gestao">
@@ -40,11 +35,11 @@ function Gestao() {
         <form onSubmit={entrar}>
           <label>
             E-mail
-            <input name="email" type="email" value={email} o... (cortado)
+            <input name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
           <label>
             Senha
-            <input name="senha" type="password" value={senha... (cortado)
+            <input name="senha" type="password" value={senha} onChange={(e) => setSenha(e.target.value)} />
           </label>
           <button type="submit">Entrar</button>
         </form>
@@ -58,6 +53,7 @@ function Gestao() {
     <section className="gestao">
       <h2>Gestão</h2>
       <p>Você entrou. O token está guardado.</p>
+      <NovoProjeto token={token} />
       <button onClick={sair}>Sair</button>
     </section>
   );

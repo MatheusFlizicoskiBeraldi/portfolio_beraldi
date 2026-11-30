@@ -1,57 +1,20 @@
-import { useEffect, useState } from 'react';
-import API from './api.js';
+import { Route, Routes } from 'react-router-dom';
 import Cabecalho from './Cabecalho.jsx';
-import CardProjeto from './CardProjeto.jsx';
-import Contato from './Contato.jsx';
+import Gestao from './Gestao.jsx';
+import Inicio from './Inicio.jsx';
 import Rodape from './Rodape.jsx';
 
-// App: o componente raiz. Ele monta a pagina com os outros componentes.
+
+
 function App() {
-  const [projetos, setProjetos] = useState([]);
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState('');
-
-  // buscarProjetos: pede a lista para a API e guarda a resposta no estado.
-  async function buscarProjetos() {
-   try{
-    const resposta = await fetch(API + '/api/projetos');
-    if (!resposta.ok) {
-      throw new Error('a API respondeu ' + resposta.status);
-    }
-    const dados = await resposta.json();
-    setProjetos(dados);
-   } catch (falha) {
-    setErro('Não deu para carregar os projetos: ' + falha.message);
-
-  }
-
-  }
-
-  // O efeito roda depois que a tela foi desenhada. A lista vazia do fim diz:
-  useEffect(() => {
-    buscarProjetos();
-  }, []);
-
   return (
     <>
       <Cabecalho />
       <main>
-        <h2>Projetos</h2>
-        {carregando && <p>Carregando projetos...</p>}
-        {erro && <p className='erro'>{erro}</p>}
-        <div className="cards">
-          {projetos.map((p) => (
-            <CardProjeto
-              key={p.id}
-              nome={p.nome}
-              descricao={p.descricao}
-              tecnologias={p.tecnologias}
-              link_github={p.link_github}
-              ano={p.ano}
-            />
-          ))}
-        </div>
-        <Contato />
+        <Routes>
+          <Route path="/" element={<Inicio />} />
+          <Route path="/gestao" element={<Gestao />} />
+        </Routes>
       </main>
       <Rodape />
     </>
