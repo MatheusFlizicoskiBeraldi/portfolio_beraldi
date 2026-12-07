@@ -18,6 +18,7 @@ function autenticar(req, res, next) {
   }
   try {
     req.usuario = jwt.verify(token, SEGREDO);
+    next();
   } catch (erro) {
     return res.status(401).json({ erro: 'Token invalido ou expirado' });
   }
@@ -50,26 +51,20 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
-// app.get('/api/projetos', async (req, res) => {
-//  try {
-//    const sql = 'SELECT id, nome, descricao, tecnologias, link_github, ano FROM projetos WHERE status = "publicado" ORDER BY ano DESC, id';
-//    const [linhas] = await pool.query(sql);
-//    res.json(linhas);
-//  } catch (erro) {
-//    res.status(500).json({ erro: 'Falha no servidor: ' + erro.message });
-//  }
-// });
-// POST cria: os dados vem no corpo, em JSON, e o id nasce no banco. Ago...
+ app.get('/api/projetos', async (req, res) => {
+  try {
+    const sql = 'SELECT id, nome, descricao, tecnologias, link_github, ano FROM projetos WHERE status = "publicado" ORDER BY ano DESC, id';
+    const [linhas] = await pool.query(sql);
+   res.json(linhas);
+  } catch (erro) {
+    res.status(500).json({ erro: 'Falha no servidor: ' + erro.message });
+  }
+ });
+
+ // POST cria: os dados vem no corpo, em JSON, e o id nasce no banco. Ago...
 app.post('/api/projetos', autenticar, async (req, res) => {
   try {
-      try {
-    req.usuario = jwt.verify(token, SEGREDO);
-    next();
-  } catch (erro) {
-    return res.status(401).json({ erro: 'Token invalido ou expirado' });
-  }
     const dados = req.body;
-    console.log(dados);
     if (!dados || !dados.nome) {
       return res.status(400).json({ erro: 'Informe pelo menos o nome do projeto' });
     }
@@ -136,6 +131,7 @@ app.delete('/api/projetos/:id', async (req, res) => {
     res.status(500).json({ erro: 'Falha no servidor: ' + erro.message });
   }
 });
+
 
 app.listen(PORTA, () => {
   console.log('API no ar em http://localhost:' + PORTA);

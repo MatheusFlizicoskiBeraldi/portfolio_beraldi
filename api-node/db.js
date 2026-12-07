@@ -6,4 +6,4 @@ const pool = mysql.createPool({
     database: 'dwii_db'
 });
 
-GPUShaderModule.exports = pool;
+module.exports = pool;

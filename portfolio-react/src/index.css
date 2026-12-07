@@ -5,7 +5,8 @@
   --vermelho: #e8302b;        /* texto */
   --neon: #ff4d4a;            /* contornos e brilho */
   --rosa-neon: #ff9b97;       /* preenchimentos claros */
-  --vermelho-escuro: #3a0504; /* grade e ruído */
+  --vermelho-escuro: #3a0504; /* grade, sombras duras e ruído */
+  --creme: #f2e2b0;           /* destaque estilo Sovietpunk */
 
   --fonte-ponto: "Doto", "VT323", "Courier New", monospace;
   --fonte-texto: "Oswald", "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
@@ -13,13 +14,19 @@
 
 * { box-sizing: border-box; }
 
-html, body { height: 100%; }
+html, body, #root { height: 100%; }
 
 body {
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  background: var(--preto);
+  background-color: var(--preto);
+  /* Raios vermelhos saindo de baixo, como na arte Sovietpunk */
+  background-image:
+    repeating-conic-gradient(
+      from 270deg at 50% 115%,
+      rgba(232, 48, 43, 0.16) 0deg 4deg,
+      transparent 4deg 10deg
+    );
+  background-attachment: fixed;
   color: var(--vermelho);
   font-family: var(--fonte-texto);
   font-weight: 400;
@@ -27,6 +34,13 @@ body {
   line-height: 1.55;
   letter-spacing: 0.02em;
   text-shadow: 0 0 6px rgba(255, 60, 55, 0.45);
+}
+
+/* O React monta tudo dentro de #root: é ele que precisa ser o container flex */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
 }
 
 /* Linhas de varredura de monitor CRT */
@@ -62,6 +76,47 @@ body::after {
   opacity: 0.55;
 }
 
+/* Cabeçalho */
+header {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 0;
+}
+
+header h1 { margin-bottom: 0.5rem; }
+
+/* Navegação: links separados, em estilo de botão pixelado */
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--vermelho-escuro);
+}
+
+nav a {
+  padding: 0.35rem 1rem;
+  border: 1.5px solid var(--neon);
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+  box-shadow: 3px 3px 0 var(--vermelho-escuro);
+  transition: transform 0.1s steps(2), box-shadow 0.1s steps(2);
+}
+
+nav a:hover {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--vermelho-escuro);
+  background: var(--vermelho);
+  color: var(--preto);
+  text-shadow: none;
+}
+
 main {
   position: relative;
   z-index: 1;
@@ -72,14 +127,17 @@ main {
   padding: 3rem 1.25rem;
 }
 
-/* Títulos em fonte de pontos (LED) */
+/* Títulos em fonte de pontos (LED), com sombra dura estilo Sovietpunk */
 h1, h2, h3 {
   margin: 0 0 1rem;
   font-family: var(--fonte-ponto);
   font-weight: 900;
   line-height: 1.1;
   color: var(--neon);
-  text-shadow: 0 0 4px var(--neon), 0 0 14px rgba(255, 40, 40, 0.7);
+  text-shadow:
+    3px 3px 0 var(--vermelho-escuro),
+    0 0 4px var(--neon),
+    0 0 14px rgba(255, 40, 40, 0.7);
 }
 
 h1 { font-size: clamp(2.4rem, 7vw, 4.5rem); }
@@ -96,23 +154,48 @@ a {
 
 a:hover { color: var(--rosa-neon); }
 
+/* Mensagem de erro */
+.erro {
+  display: inline-block;
+  padding: 0.6rem 1rem;
+  border: 1.5px solid var(--neon);
+  background: var(--vermelho-escuro);
+  color: var(--creme);
+  box-shadow: 0 0 10px rgba(255, 60, 55, 0.55);
+}
+
 /* Cards: contorno neon, centro preto */
-.grid {
+.grid,
+.cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 1.75rem;
+  margin-bottom: 2.5rem;
 }
 
 .card {
   position: relative;
   background: var(--preto);
   border: 1.5px solid var(--neon);
-  border-radius: 4px;
+  border-radius: 0;
   padding: 1.5rem;
   color: var(--vermelho);
   box-shadow:
     0 0 10px rgba(255, 60, 55, 0.55),
     inset 0 0 14px rgba(255, 60, 55, 0.25);
+}
+
+/* Cantos de moldura, como no banner Sovietpunk */
+.card::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid var(--creme);
+  border-left: 2px solid var(--creme);
+  opacity: 0.8;
 }
 
 .card h2, .card h3 { margin-top: 0; }
@@ -161,4 +244,5 @@ a:focus-visible, button:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .card:hover::after { animation: none; }
+  nav a { transition: none; }
 }
